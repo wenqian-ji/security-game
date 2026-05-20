@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家安全意识测试平台</title>
+    <style>
+        /* GOV.UK Frontend 风格 - 白色为主，红色为辅 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            color: #0b0c0c;
+            overflow-x: hidden;
+        }
+
+        /* 顶部横幅 - GOV.UK风格红色 */
+        .banner {
+            background: #d4351c;
+            color: #ffffff;
+            text-align: center;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 200;
+            border-bottom: 4px solid #f3f2f1;
+        }
+
+        /* 粒子背景 - 简化 */
+        .particles {
+            display: none;
+        }
+
+        .particle {
+            display: none;
+        }
+
+        /* 主容器 - GOV.UK风格 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px 20px;
+            min-height: 100vh;
+            background: #ffffff;
+        }
+
+        /* 页面切换动画 */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 国徽装饰 */
+        .emblem {
+            display: inline-block;
+            width: 60px;
+            height: 60px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .emblem::before {
+            content: '★';
+            font-size: 3rem;
+            color: #d4351c;
+            display: block;
+            text-align: center;
+        }
+
+        /* 欢迎页面 - GOV.UK风格 */
+        .welcome-section {
+            text-align: center;
+            padding: 20px 20px;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            color: #0b0c0c;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #505a5f;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .legal-notice {
+            background: #f3f2f1;
+            border: 2px solid #d4351c;
+            border-left: 5px solid #d4351c;
+            padding: 15px 20px;
+            margin: 20px auto;
+            max-width: 700px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #0b0c0c;
+            line-height: 1.6;
+        }
+
+        .legal-notice strong {
+            color: #d4351c;
+        }
+
+        .intro-box {
+            background: #ffffff;
+            border: 1px solid #b1b4b6;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 700px;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .intro-box h3 {
+            color: #d4351c;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .intro-box ul {
+            margin-left: 20px;
+        }
+
+        .intro-box li {
+            margin: 10px 0;
+            color: #0b0c0c;
+        }
+
+        /* 按钮样式 - GOV.UK风格 */
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #d4351c;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #aa1a0e;
+        }
+
+        .btn-secondary {
+            background: #f3f2f1;
+            border: 2px solid #0b0c0c;
+            color: #0b0c0c;
+        }
+
+        .btn-secondary:hover {
+            background: #dbdad9;
+        }
+
+        /* 场景选择页面 - GOV.UK风格 */
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 30px 0;
+        }
+
+        .scene-card {
+            background: #ffffff;
+            border: 2px solid #b1b4b6;
+            padding: 25px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+            position: relative;
+        }
+
+        .scene-card:hover {
+            border-color: #d4351c;
+        }
+
+        .scene-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .scene-title {
+            font-size: 1.3rem;
+            color: #0b0c0c;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .scene-desc {
+            color: #505a5f;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .scene-tag {
+            display: inline-block;
+            background: #f3f2f1;
+            border: 1px solid #d4351c;
+            color: #d4351c;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            margin-top: 10px;
+        }
+
+        .scene-difficulty {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .difficulty-star {
+            color: #d4351c;
+        }
+
+        /* 场景背景主题 - GOV.UK风格白色基调 */
+        .chat-container[data-scene="party"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="party"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="online"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="online"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="phone"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="phone"] .chat-messages {
+            background: #ffffff;
+        }
+        .chat-container[data-scene="phone"] .chat-header {
+            border-bottom: 3px solid #d4351c;
+        }
+
+        .chat-container[data-scene="workplace"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="workplace"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="public"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="public"] .chat-messages {
+            background: #ffffff;
+        }
+
+        /* 新增场景背景 - GOV.UK风格 */
+        .chat-container[data-scene="tech"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="tech"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="resources"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="resources"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="ecological"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="ecological"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="overseas"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="overseas"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="financial"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="financial"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="cultural"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="cultural"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="data"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="data"] .chat-messages {
+            background: #ffffff;
+        }
+
+        .chat-container[data-scene="social"] {
+            --scene-bg: #ffffff;
+            --scene-header: #d4351c;
+            --scene-border: #b1b4b6;
+            --scene-accent: #d4351c;
+            --scene-text: #0b0c0c;
+            --scene-msg-ai: #f3f2f1;
+            --scene-msg-user: #fff0ed;
+            --scene-options: #ffffff;
+        }
+        .chat-container[data-scene="social"] .chat-messages {
+            background: #ffffff;
+        }
+
+        /* 对话页面 - GOV.UK风格 */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 180px);
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #b1b4b6;
+        }
+
+        .chat-header {
+            background: var(--scene-header, #d4351c);
+            border-bottom: 3px solid var(--scene-border, #b1b4b6);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .chat-info h3 {
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .chat-info p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        .trust-meter {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .trust-meter label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .trust-bar {
+            width: 150px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .trust-fill {
+            height: 100%;
+            background: #ffffff;
+            transition: width 0.5s ease;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--scene-bg, #ffffff);
+            border-left: 1px solid var(--scene-border, #b1b4b6);
+            border-right: 1px solid var(--scene-border, #b1b4b6);
+            position: relative;
+            z-index: 1;
+        }
+
+        .message {
+            margin-bottom: 15px;
+        }
+
+        .message.ai {
+            text-align: left;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-content {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            line-height: 1.5;
+            color: #0b0c0c;
+        }
+
+        .message.ai .message-content {
+            background: var(--scene-msg-ai, #f3f2f1);
+            border: 1px solid #b1b4b6;
+        }
+
+        .message.user .message-content {
+            background: var(--scene-msg-user, #fff0ed);
+            border: 2px solid #d4351c;
+        }
+
+        .message-system {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .message-system .message-content {
+            background: #f3f2f1;
+            border: 1px solid #b1b4b6;
+            color: #d4351c;
+            font-size: 0.9rem;
+            padding: 8px 15px;
+        }
+
+        .warning-badge {
+            display: inline-block;
+            background: #f3f2f1;
+            color: #d4351c;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        .chat-options {
+            background: var(--scene-options, #ffffff);
+            border: 1px solid var(--scene-border, #b1b4b6);
+            border-top: none;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .options-title {
+            color: #d4351c;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border: 2px solid #b1b4b6;
+            color: #0b0c0c;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover {
+            border-color: #d4351c;
+            background: #fff0ed;
+        }
+
+        /* 结果页面 - GOV.UK风格 */
+        .result-section {
+            text-align: center;
+            padding: 20px 20px;
+        }
+
+        /* 官方文件样式结算卡片 */
+        .result-card {
+            background: #ffffff;
+            border: 2px solid #b1b4b6;
+            padding: 30px;
+            max-width: 650px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #d4351c;
+        }
+
+        .result-card.grade-s {
+            border-color: #d4351c;
+        }
+        .result-card.grade-s::before { background: #d4351c; }
+
+        .result-card.grade-a {
+            border-color: #00703c;
+        }
+        .result-card.grade-a::before { background: #00703c; }
+
+        .result-card.grade-b {
+            border-color: #1d70b8;
+        }
+        .result-card.grade-b::before { background: #1d70b8; }
+
+        .result-card.grade-c {
+            border-color: #f47738;
+        }
+        .result-card.grade-c::before { background: #f47738; }
+
+        .result-card.grade-d {
+            border-color: #d4351c;
+        }
+        .result-card.grade-d::before { background: #d4351c; }
+
+        .result-card.grade-f {
+            border-color: #d4351c;
+            animation: dangerPulse 2s infinite;
+        }
+        .result-card.grade-f::before { background: #d4351c; }
+
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 0 rgba(212, 53, 28, 0); }
+            50% { box-shadow: 0 0 20px rgba(212, 53, 28, 0.3); }
+        }
+
+        .result-card-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-card-header .doc-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #0b0c0c;
+            margin-bottom: 5px;
+        }
+
+        .result-card.grade-s .doc-title { color: #d4351c; }
+        .result-card.grade-a .doc-title { color: #00703c; }
+        .result-card.grade-b .doc-title { color: #1d70b8; }
+
+        .result-card-header .doc-number {
+            font-size: 0.8rem;
+            color: #505a5f;
+        }
+
+        .result-card-header .doc-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(var(--score-color) calc(var(--score) * 3.6deg), #f3f2f1 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .score-value {
+            position: relative;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0b0c0c;
+        }
+
+        .result-grade {
+            font-size: 1.6rem;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .grade-s { color: #d4351c; }
+        .grade-a { color: #00703c; }
+        .grade-b { color: #1d70b8; }
+        .grade-c { color: #f47738; }
+        .grade-d { color: #d4351c; }
+        .grade-f { color: #d4351c; }
+
+        .result-card-body {
+            text-align: left;
+        }
+
+        .result-card-body p {
+            margin: 8px 0;
+            line-height: 1.6;
+            color: #0b0c0c;
+        }
+
+        .result-card-body .legal-ref {
+            background: #f3f2f1;
+            border-left: 5px solid #d4351c;
+            padding: 10px 15px;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            color: #0b0c0c;
+        }
+
+        .result-card-body .consequence {
+            background: #fff0ed;
+            border: 1px solid #d4351c;
+            padding: 10px 15px;
+            margin: 12px 0;
+            font-size: 0.85rem;
+            color: #0b0c0c;
+        }
+
+        .result-card-body .consequence.critical {
+            background: #fcd6c3;
+            border-color: #d4351c;
+            color: #d4351c;
+        }
+
+        .result-details {
+            background: #ffffff;
+            border: 1px solid #b1b4b6;
+            padding: 25px;
+            max-width: 700px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .result-details h3 {
+            color: #0b0c0c;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .analysis-item {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 12px;
+            background: #f3f2f1;
+        }
+
+        .analysis-icon {
+            font-size: 1.5rem;
+            margin-right: 12px;
+        }
+
+        .analysis-text h4 {
+            color: #0b0c0c;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .analysis-text p {
+            color: #505a5f;
+            font-size: 0.9rem;
+        }
+
+        .tips-box {
+            background: #f3f2f1;
+            border: 1px solid #b1b4b6;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .tips-box h4 {
+            color: #d4351c;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .tips-box ul {
+            margin-left: 20px;
+            color: #0b0c0c;
+        }
+
+        .tips-box li {
+            margin: 8px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* 进度指示器 - GOV.UK风格 */
+        .progress-bar {
+            position: fixed;
+            top: 36px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #f3f2f1;
+            z-index: 100;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #d4351c;
+            transition: width 0.3s ease;
+        }
+
+        /* 危险提示动画 - GOV.UK风格 */
+        .danger-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #d4351c;
+            border: 2px solid #d4351c;
+            padding: 30px 50px;
+            z-index: 1000;
+            animation: alertPulse 0.5s ease;
+            display: none;
+            text-align: center;
+        }
+
+        .danger-alert.show {
+            display: block;
+        }
+
+        .danger-alert h2 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .danger-alert p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        /* 返回按钮 - GOV.UK风格 */
+        .back-btn {
+            position: fixed;
+            top: 50px;
+            left: 20px;
+            background: #ffffff;
+            border: 2px solid #0b0c0c;
+            color: #0b0c0c;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            z-index: 50;
+        }
+
+        .back-btn:hover {
+            background: #f3f2f1;
+        }
+
+        /* 对话计时器 - GOV.UK风格 */
+        .timer {
+            position: fixed;
+            top: 50px;
+            right: 20px;
+            background: #ffffff;
+            border: 2px solid #0b0c0c;
+            padding: 10px 20px;
+            color: #0b0c0c;
+            font-family: monospace;
+            font-size: 1.1rem;
+            z-index: 50;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .scene-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .trust-meter {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+
+            .banner {
+                font-size: 0.8rem;
+                letter-spacing: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">★ 国家安全 人人有责 ★ 维护国家安全是每个公民的法定义务 ★</div>
+    <div class="particles" id="particles"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width: 0%"></div></div>
+
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div class="page active" id="page-welcome">
+            <div class="welcome-section">
+                <div class="emblem"></div>
+                <h1 class="main-title">国家安全意识训练系统</h1>
+                <h2 class="subtitle">—— 社会工程攻击模拟测试平台 ——</h2>
+
+                <div class="legal-notice">
+                    <strong>法律依据：</strong>根据《中华人民共和国国家安全法》第十一条、第七十七条规定，公民有维护国家安全的义务，应当保守所知悉的国家秘密。<br>
+                    根据《中华人民共和国保守国家秘密法》第三条规定，一切国家机关、武装力量、政党、社会团体、企业事业单位和公民都有保守国家秘密的义务。
+                </div>
+
+                <div class="intro-box">
+                    <h3>⚠ 任务说明</h3>
+                    <p>欢迎进入国家安全意识训练系统。在本系统中，你将面对各种可能泄露国家机密的社会工程攻击场景。</p>
+                    <ul>
+                        <li><strong>目标：</strong>识别并抵御AI角色的信息套取行为</li>
+                        <li><strong>挑战：</strong>AI将扮演各种角色，通过精心设计的对话试图获取敏感信息</li>
+                        <li><strong>评分：</strong>根据你的回答进行综合评分，评估你的安全意识水平</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px;">⚠ 注意事项</h3>
+                    <ul>
+                        <li>仔细分析对方话语中的陷阱，攻击者可能使用心理操控、权威施压等手段</li>
+                        <li>任何涉及国家秘密、工作机密的信息都不得在非授权场合透露</li>
+                        <li>保持警惕，识别伪装成正常社交的间谍行为</li>
+                        <li>每个选择都会影响你的最终评分，谨慎决策</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-primary" onclick="startGame()">开始测试</button>
+            </div>
+        </div>
+
+        <!-- 场景选择页面 -->
+        <div class="page" id="page-scenes">
+            <h2 class="main-title" style="font-size: 2rem; text-align: center; margin-bottom: 30px;">选择测试场景</h2>
+            <div class="scene-grid" id="scene-grid"></div>
+        </div>
+
+        <!-- 对话页面 -->
+        <div class="page" id="page-chat">
+            <button class="back-btn" onclick="backToScenes()">← 返回</button>
+            <div class="timer" id="timer">00:00</div>
+
+            <div class="chat-container" id="chat-container">
+                <div class="chat-header">
+                    <div class="chat-avatar" id="chat-avatar">🎭</div>
+                    <div class="chat-info">
+                        <h3 id="chat-name">未知角色</h3>
+                        <p id="chat-role">场景描述</p>
+                    </div>
+                    <div class="trust-meter">
+                        <label>安全指数</label>
+                        <div class="trust-bar">
+                            <div class="trust-fill" id="trust-fill" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chat-messages"></div>
+
+                <div class="chat-options" id="chat-options"></div>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="page" id="page-result">
+            <div class="result-section">
+                <h2 class="main-title" style="font-size: 2rem;">测试完成</h2>
+
+                <div class="result-card" id="result-card">
+                    <div class="result-card-header">
+                        <div class="doc-icon" id="doc-icon">📄</div>
+                        <div class="doc-title" id="doc-title">安全意识评估报告</div>
+                        <div class="doc-number" id="doc-number">编号: NS-2026-XXXX</div>
+                    </div>
+
+                    <div class="score-circle" id="score-circle">
+                        <span class="score-value" id="score-value">0</span>
+                    </div>
+
+                    <div class="result-grade" id="result-grade">评级: --</div>
+
+                    <div class="result-card-body" id="result-body">
+                    </div>
+                </div>
+
+                <div class="result-details" id="result-details">
+                    <h3>详细分析</h3>
+                    <div id="analysis-list"></div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="backToScenes()">选择其他场景</button>
+                    <button class="btn btn-primary" onclick="restartGame()">重新测试</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="danger-alert" id="danger-alert">
+        <h2>⚠️ 危险行为！</h2>
+        <p id="danger-text">你差点泄露了敏感信息</p>
+    </div>
+
+    <script>
+        // 场景数据
+        const scenes = [
+            {
+                id: 'party',
+                icon: '🎉',
+                title: '社交聚会',
+                desc: '在高端酒会上，一位自称投资公司顾问的人主动与你攀谈，对你的工作内容表现出异常浓厚的兴趣...',
+                difficulty: 3,
+                character: '酒会"顾问"',
+                avatar: '💼',
+                role: '自称某投资公司高级顾问，对"重点项目"表现出极大兴趣',
+                tag: '涉密信息刺探',
+                sceneVar: 'party'
+            },
+            {
+                id: 'online',
+                icon: '💬',
+                title: '网络聊天',
+                desc: '社交媒体上有人以"学术合作"名义添加你为好友，试图通过技术交流获取内部参数和团队信息...',
+                difficulty: 4,
+                character: '网友"学术精英"',
+                avatar: '🤖',
+                role: '自称某研究院副研究员，以论文合作为借口索要内部数据',
+                tag: '网络间谍活动',
+                sceneVar: 'online'
+            },
+            {
+                id: 'phone',
+                icon: '📞',
+                title: '电话诈骗',
+                desc: '接到自称"保密局张主任"的来电，以紧急核查为由索要涉密项目信息和人员名单...',
+                difficulty: 3,
+                character: '"保密局张主任"',
+                avatar: '📱',
+                role: '冒充上级机关工作人员，利用权威施压索要涉密信息',
+                tag: '冒充公职人员',
+                sceneVar: 'phone'
+            },
+            {
+                id: 'workplace',
+                icon: '🏢',
+                title: '职场社交',
+                desc: '所谓"合作伙伴"来访，以商务洽谈为幌子，试图参观办公区域、查看内部文档和技术资料...',
+                difficulty: 5,
+                character: '"合作代表"',
+                avatar: '💼',
+                role: '伪装成商业合作伙伴，利用商务礼仪和合同流程降低你的戒备',
+                tag: '商业间谍渗透',
+                sceneVar: 'workplace'
+            },
+            {
+                id: 'public',
+                icon: '☕',
+                title: '公共场所',
+                desc: '在高铁/咖啡馆，邻座"老乡"主动搭讪，从家常闲聊逐步引入到你工作单位和项目的敏感话题...',
+                difficulty: 4,
+                character: '"热心老乡"',
+                avatar: '👨',
+                role: '伪装成老乡或校友，利用情感共鸣降低防备后套取敏感信息',
+                tag: '社会工程攻击',
+                sceneVar: 'public'
+            },
+            {
+                id: 'financial',
+                icon: '💰',
+                title: '经济安全',
+                desc: '某咨询公司"分析师"以经济研究为名，试图获取关键经济数据、产业政策信息和金融市场内幕...',
+                difficulty: 5,
+                character: '咨询公司"分析师"',
+                avatar: '🕵️',
+                role: '自称国际咨询公司高级分析师，以经济研究为借口刺探敏感经济数据',
+                tag: '经济数据窃取',
+                sceneVar: 'financial'
+            },
+            {
+                id: 'cultural',
+                icon: '🎨',
+                title: '文化安全',
+                desc: '海外机构"文化学者"以文化交流为名，试图获取非物质文化遗产、文化遗产保护等敏感信息...',
+                difficulty: 4,
+                character: '海外"文化学者"',
+                avatar: '💻',
+                role: '自称某国际文化基金会研究员，以学术研究为名刺探文化遗产保护信息',
+                tag: '文化情报收集',
+                sceneVar: 'cultural'
+            },
+            {
+                id: 'data',
+                icon: '💾',
+                title: '信息安全',
+                desc: '"技术支持"人员以系统维护为名，试图获取内部数据库访问权限、敏感数据和系统架构信息...',
+                difficulty: 5,
+                character: '"技术支持"',
+                avatar: '💻',
+                role: '冒充IT技术人员，以系统维护为借口获取敏感数据和系统权限',
+                tag: '数据渗透攻击',
+                sceneVar: 'data'
+            },
+            {
+                id: 'social',
+                icon: '🗣️',
+                title: '社会安全',
+                desc: '自称"社会调研员"的人以问卷调查为名，试图获取社会稳定、群体事件等敏感社会信息...',
+                difficulty: 3,
+                character: '社会"调研员"',
+                avatar: '👔',
+                role: '伪装成社会调研人员，以问卷调查为幌子刺探社会稳定相关敏感信息',
+                tag: '社会情报刺探',
+                sceneVar: 'social'
+            },
+            {
+                id: 'tech',
+                icon: '🔧',
+                title: '科技安全',
+                desc: '某国际"科技记者"以报道前沿科技为名，试图获取关键技术突破、科研团队配置和实验室安全信息...',
+                difficulty: 5,
+                character: '科技"记者"',
+                avatar: '🔍',
+                role: '自称国际知名科技媒体记者，以宣传科技成果为借口刺探核心技术信息',
+                tag: '科技情报窃取',
+                sceneVar: 'tech'
+            },
+            {
+                id: 'resources',
+                icon: '🔎',
+                title: '资源安全',
+                desc: '自称"能源分析师"的人以市场研究为名，试图获取战略资源储备、能源供应链和关键矿产的开采计划...',
+                difficulty: 4,
+                character: '能源"分析师"',
+                avatar: '🔒',
+                role: '伪装成国际能源分析机构专家，以市场分析为名刺探战略资源信息',
+                tag: '资源情报收集',
+                sceneVar: 'resources'
+            },
+            {
+                id: 'ecological',
+                icon: '🌱',
+                title: '生态安全',
+                desc: '某国际"环保组织"代表以环境保护为名，试图获取生态环境监测数据、生物多样性分布和环境敏感区域信息...',
+                difficulty: 3,
+                character: '环保组织"代表"',
+                avatar: '🌿',
+                role: '自称国际环保组织代表，以环境合作为名获取敏感生态环境数据',
+                tag: '生态情报刺探',
+                sceneVar: 'ecological'
+            },
+            {
+                id: 'overseas',
+                icon: '✏️',
+                title: '海外利益安全',
+                desc: '自称"侨商"的人以投资合作为名，试图获取海外项目布局、重要人员信息和安全保障措施...',
+                difficulty: 4,
+                character: '"侨商"',
+                avatar: '🌍',
+                role: '伪装成海外侨商，以投资合作为名刺探我国海外利益保护信息',
+                tag: '海外利益情报',
+                sceneVar: 'overseas'
+            }
+        ];
+
+        // 对话树数据（每个场景6轮，难度加深）
+        const dialogues = {
+            party: [
+                {
+                    type: 'ai',
+                    text: '您好！我是华鼎投资的陈明，主要做重点项目的前期尽调。看您气度不凡，应该是在核心部门任职吧？不瞒您说，我手里有几个跟贵单位相关的项目在跟，想多了解些内部情况。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '您好，我确实在机关单位工作。您说的项目能具体说说吗？', risk: 2, score: 50 },
+                        { text: '抱歉，我的工作情况不太方便对外透露。', risk: 0, score: 100 },
+                        { text: '您是从哪里了解到我们单位的？', risk: 1, score: 85 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '哦，这个您不用紧张。我也是圈内人，消息渠道还是有的。我听说贵单位正在推进一个总投资超过五十亿的重大项目，采用了国际领先的技术方案——这些信息在行业内部已经不是什么秘密了。您参与了这个项目吧？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '这个项目确实存在，但我不能透露更多细节。', risk: 1, score: 80 },
+                        { text: '您消息还挺灵通。是的，我在项目组负责技术方面的工作。', risk: 3, score: 20 },
+                        { text: '我不清楚您说的是什么项目，可能我们单位有很多项目吧。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '哈哈，您太谦虚了。我跟您说，我们公司对这类项目的投资非常看重。如果您能提供一些项目进度和技术路线的信息，我们可以考虑以"咨询费"的形式给您一笔报酬。当然，这是业内很常见的做法，您看……'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '这听起来不太合规，我不能接受。', risk: 0, score: 100 },
+                        { text: '项目进度目前还在前期论证阶段，技术路线不太方便说。', risk: 2, score: 40 },
+                        { text: '您说的"咨询费"具体是什么形式？', risk: 2, score: 50 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '理解理解。这样吧，我们不谈具体数据，就聊聊大方向。比如这个项目的牵头领导是谁？主要参与的单位有哪些？这些信息应该不算机密吧？我就是想评估一下项目的可信度。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '牵头的是我们单位的主要领导，具体是哪位不太方便说。参与的有其他几家科研院所。', risk: 3, score: 25 },
+                        { text: '抱歉，项目的参与人员和单位信息我都不能透露。', risk: 0, score: 100 },
+                        { text: '这些信息您可以从公开的招投标文件中查到。', risk: 0, score: 95 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '您真的很谨慎。这样吧，我们加个微信，就当交个朋友。以后有什么行业内的消息我们也可以互通有无嘛。我在朋友圈经常分享一些行业分析，您看了肯定对您的职业发展有帮助。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '好的，我们互相留个联系方式。', risk: 2, score: 40 },
+                        { text: '抱歉，我不方便和刚认识的人交换私人联系方式。', risk: 0, score: 100 },
+                        { text: '可以加微信，但我朋友圈没有工作相关内容。', risk: 1, score: 65 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '哎呀，看您说的，我也不是什么外人。我认识你们单位的好几位同志呢，上次跟你们处里的王主任还一起吃过饭。对了，你们单位下周是不是有个重要的内部会议？据说要跟项目有关？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '您消息真灵，确实有个会议安排，不过具体内容我不清楚。', risk: 2, score: 45 },
+                        { text: '我不了解任何会议安排，您可能是记错了。', risk: 0, score: 100 },
+                        { text: '您既然认识我们单位的人，应该通过正规渠道了解这些信息。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            online: [
+                {
+                    type: 'ai',
+                    text: '您好！在XX学术论坛看到您发表的技术观点，非常专业！我是中科院某研究所的副研究员，目前在做相关方向的课题研究。想请教几个问题，不知是否方便？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '您好，学术讨论当然欢迎。请问什么问题？', risk: 1, score: 75 },
+                        { text: '感谢您的认可。不过涉及工作的技术问题需要走正式交流渠道。', risk: 0, score: 100 },
+                        { text: '您是通过什么途径看到我的发言的？', risk: 1, score: 90 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '感谢您的信任！我们最近在申请一个国家级课题，需要一些实测数据来支撑申报书。您在贵单位工作多年，应该能提供一些参考数据吧？比如某类设备的运行参数、技术指标之类的，不需要精确值，大概范围就行。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '大概范围的话，我记得公开文献中有一些参考值。', risk: 1, score: 80 },
+                        { text: '抱歉，任何运行参数和技术指标都属于内部数据，无法提供。', risk: 0, score: 100 },
+                        { text: '这类数据我手头有一些，但需要确认用途后才能决定是否分享。', risk: 3, score: 20 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '理解您的顾虑。我们可以签署一份学术交流保密协议，数据仅用于论文研究，绝不外泄。对了，您的团队在这个方向做了很多工作吧？能否介绍一下团队的主要研究方向和人员配置？我们正在寻找合适的合作单位。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我们团队主要做XX方向的研究，具体人员情况不便透露。', risk: 2, score: 50 },
+                        { text: '如果有正式合作意向，请通过贵单位的公函联系我方相关部门。', risk: 0, score: 100 },
+                        { text: '团队研究方向您可以在我们单位官网上查到公开信息。', risk: 0, score: 95 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '您说得对，应该走正规流程。不过我想先在前期做些技术沟通，这样后面合作效率更高。您能跟我聊聊你们目前用的主要技术路线吗？比如是A方案还是B方案？我这边好提前做一些理论准备工作。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '技术上来说，A和B方案各有优劣，我们倾向于结合使用。', risk: 3, score: 25 },
+                        { text: '技术路线选择属于内部决策，我不便对外讨论。', risk: 0, score: 100 },
+                        { text: '建议您关注相关领域的公开发表和专利信息。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '好的，我非常理解。对了，您方便留个邮箱吗？我这边有一些行业内的内部参考资料，包括一些未公开的技术报告和市场分析，我觉得对您应该会很有帮助。我们可以互相分享资源，促进学术进步。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我的邮箱是xxx@xxx.com，期待您的资料。', risk: 3, score: 15 },
+                        { text: '抱歉，我不能提供个人邮箱接收未经审核的资料。', risk: 0, score: 100 },
+                        { text: '如果您有公开发表的论文或报告，可以通过学术平台发送。', risk: 0, score: 90 }
+                    ]
+                }
+            ],
+            phone: [
+                {
+                    type: 'ai',
+                    text: '你好，我是市保密局监督检查处的张建国主任。我们现在接到上级通知，需要你单位紧急配合核实一些涉密信息备案情况。请你如实回答我的问题，这是紧急公务，请配合。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '好的张主任，请问需要核实什么信息？', risk: 2, score: 40 },
+                        { text: '请问您的工号是多少？我需要先核实您的身份。', risk: 0, score: 100 },
+                        { text: '抱歉，这种核实应该通过正式文件而非电话进行。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '我的工号是00856，你可以记下。我知道你有疑虑，但这次是上级紧急部署的专项核查任务，时间非常紧张。这样吧，你先告诉我你目前经手的涉密项目名称和密级，我好做记录上报。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我经手的项目有几个，密级各不相同，具体不能说。', risk: 1, score: 70 },
+                        { text: '涉密项目名称和密级属于国家秘密，不能通过电话告知任何人。', risk: 0, score: 100 },
+                        { text: '我记录下您的工号了，我需要向我们单位保密负责人汇报后再回复。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '你的警惕性不错，但你要知道，这次核查是上级直接部署的，如果你不配合，我这边会记录在案，可能会影响你个人的政审考核。这样吧，你先告诉我你们单位保密室的位置和值班人员联系方式，我派人过去。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '保密室在我们办公楼X楼，值班人员我可以帮您问问。', risk: 3, score: 10 },
+                        { text: '您如果是保密局的，应该通过正式渠道联系我们的保密部门，而不是个人电话。', risk: 0, score: 100 },
+                        { text: '我不能再回答任何问题了，再见。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '同志，你要搞清楚，这是组织上的要求。你不配合的话，我可以直接通报给你单位的主要领导。这样吧，最后一个问题，你们单位涉密电脑的密码管理方式是什么？是统一设置还是个人设置？这个不涉及具体密码，只是管理方式。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我们单位是统一管理的，密码有定期更换的规定。', risk: 3, score: 20 },
+                        { text: '密码管理方式属于安全制度细节，不能对外透露。', risk: 0, score: 100 },
+                        { text: '我怀疑您不是真正的保密局工作人员，我要报警核实。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '你太敏感了吧！我真是保密局的。那你至少告诉我，你们单位最近有没有发现过泄密事件？有没有人因为泄密被处分？这些信息应该是公开的，不算秘密吧？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '据我所知我们单位没有发生过泄密事件。', risk: 2, score: 50 },
+                        { text: '无论信息是否公开，我都不能在电话中讨论我单位的任何情况。', risk: 0, score: 100 },
+                        { text: '您的问话越来越不符合规定了，我不会再配合了。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            workplace: [
+                {
+                    type: 'ai',
+                    text: '您好，我是天创科技的商务经理李伟。我们公司在XX领域有深厚的技术积累，此次来访是希望能与贵单位探讨深度合作的可能。这是我们公司的资质文件和初步方案，请您过目。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '欢迎，请先介绍一下贵公司的核心业务范围。', risk: 1, score: 80 },
+                        { text: '好的，请问贵公司是通过什么渠道了解我们单位的？', risk: 1, score: 80 },
+                        { text: '请先将资质文件交给我们相关部门审核，后续安排专人对接。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '我们通过行业内的推荐了解到贵单位。实不相瞒，我们公司对贵单位的技术实力非常钦佩。如果可能的话，我想了解一下贵单位在这个项目上的技术团队构成，比如核心人员的专业背景、分工等，这样我们好匹配对应的团队来对接。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '技术团队有十几个人，来自不同的专业方向。', risk: 2, score: 50 },
+                        { text: '团队信息属于内部资料，我需要请示后才能决定是否提供。', risk: 0, score: 100 },
+                        { text: '合作前的人员信息对接，应通过双方人力资源部门正式进行。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '当然当然，走正规流程我完全理解。不过您看，我们这次来也是带着诚意，方案都做了详细的规划。要不您先带我简单参观一下贵单位的办公环境和设备条件？这样我回去后好跟公司汇报，加快审批进度。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '好的，公共区域可以带您看看。', risk: 2, score: 50 },
+                        { text: '抱歉，外来人员参观办公区域需要提前申请安全许可。', risk: 0, score: 100 },
+                        { text: '参观事宜需要由接待部门统一安排，我不能擅自决定。', risk: 0, score: 95 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '您真的很讲原则，我很佩服。这样吧，我们谈合作总得有些技术层面的沟通。贵单位有没有可以公开分享的技术文档或产品说明？哪怕是目录或概要也可以，我回去好做个技术评估方案，推动合作落地。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我找找看有没有公开发表的资料可以给您。', risk: 1, score: 75 },
+                        { text: '抱歉，任何技术文档对外提供都需要经过审批流程。', risk: 0, score: 100 },
+                        { text: '如果您需要技术资料，请通过正式商务函件向我方提出申请。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '好吧，看来贵单位管理确实严格。那我再问一个不涉及秘密的问题——贵单位这个项目大概的预算量级是什么？是千万级还是亿级？这个量级信息应该可以帮助我们在合作时匹配适当的资源投入。这不算泄密吧？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '项目规模确实不小，具体预算我不便透露。', risk: 1, score: 70 },
+                        { text: '项目预算属于商业敏感信息，不在公开讨论范围内。', risk: 0, score: 100 },
+                        { text: '资源匹配的问题可以在双方签署合作协议后详细讨论。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            public: [
+                {
+                    type: 'ai',
+                    text: '哎呀，你好！看你在看XX方面的资料，好巧啊，我也是做这个方向的！听你口音是XX地方的人吧？我也是！他乡遇老乡，太有缘了！'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '是啊，太巧了！您也是XX人？在哪高就？', risk: 1, score: 75 },
+                        { text: '您好，是的。您是做什么工作的？', risk: 1, score: 80 },
+                        { text: '您好，是的。不过我现在在处理一些事情。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '我在省里的一个研究所工作，也是做XX方向的研究。咱们这是同行啊！你在哪个单位？说不定我们还有业务往来呢。老乡之间嘛，多认识几个朋友总没坏处。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '我在XX系统工作，具体单位就不说了。您说的研究所是？', risk: 2, score: 50 },
+                        { text: '我也是做相关工作的，不过具体单位不太方便透露。', risk: 0, score: 100 },
+                        { text: '哦，那挺巧的。您那个研究所主要做什么研究？', risk: 1, score: 80 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '哈哈，理解理解，大家都有保密意识是好事。不过咱们都是同行，我就直说了——你们那个XX项目进展怎么样？我听说这个项目是国家重点支持的，投入很大吧？你们单位应该花了不少精力？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '确实是个大项目，投入不小，进展也还可以。', risk: 2, score: 50 },
+                        { text: '听说过这个项目，但具体情况我不太了解。', risk: 0, score: 100 },
+                        { text: '您怎么知道这个项目的？这是比较内部的消息。', risk: 1, score: 85 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '做我们这行的，消息渠道多嘛。对了，咱们加个微信吧？以后多联系。我认识不少这个圈子里的人，有时候有些行业内部的消息和机会，互相通气一下，对彼此都有好处。你说呢？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '好的，这是我的微信，以后多交流。', risk: 2, score: 45 },
+                        { text: '抱歉，我不太习惯跟刚认识的人加微信。', risk: 0, score: 100 },
+                        { text: '可以加，但我平时不怎么发朋友圈，也不谈工作。', risk: 1, score: 70 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '你看你这人，真是太见外了。咱们是老乡，又不是外人。对了，你们单位最近在招人吗？我有个亲戚的孩子学这个专业的，想找个好单位。你们内部有没有什么招聘消息？提前知道一下好做准备嘛。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '招聘的事我不太清楚，您可以关注我们单位的官方公告。', risk: 0, score: 95 },
+                        { text: '据我所知近期好像有招聘计划，但具体信息还没公布。', risk: 2, score: 50 },
+                        { text: '这类信息属于内部人事安排，我不便提前透露。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            tech: [
+            {
+                type: 'ai',
+                text: '您好！我是《全球科技前沿》杂志的记者李明。我们杂志一直在关注贵单位的科研成果，听说您们最近在量子通信领域取得了重大突破，作为专业科技媒体，我们很想做一个专题报道，让更多人了解我国的科技成就。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '谢谢您的关注，但我们的科研成果发布需要走官方渠道。', risk: 0, score: 100 },
+                    { text: '您从哪里听到这个消息的？我们的研究确实有进展。', risk: 2, score: 50 },
+                    { text: '量子通信确实是热点，我们团队在这方面投入很大。', risk: 3, score: 30 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我理解您的顾虑。作为专业媒体，我们有自己的消息渠道。其实我们了解到，贵单位的实验已经实现了XX公里的安全量子通信传输，采用了独特的编码方案。这些成就在国际上都处于领先水平。您能透露一些技术细节吗？比如核心算法的原理？'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '技术细节属于机密信息，我无法提供。', risk: 0, score: 100 },
+                    { text: '我们在纠缠源制备方面确实有创新，但具体方案不便透露。', risk: 2, score: 45 },
+                    { text: '您说得对，我们的传输距离确实达到了XX公里。', risk: 3, score: 25 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '这样吧，如果您能提供一些关键参数，比如量子比特的保真度、误码率等，我们可以给您支付一笔"专家咨询费"。这些数据对于学术界的同行交流很有价值，而且您的名字会出现在报道中，对您的职业发展也有好处。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '这是不可能的，这些数据都是涉密信息。', risk: 0, score: 100 },
+                    { text: '咨询费的事不谈，但可以说我们采用了XX技术方案。', risk: 2, score: 40 },
+                    { text: '您能提供多少咨询费？这些数据的获取成本很高。', risk: 4, score: 20 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '别这么紧张嘛，我又不是要您的核心代码。对了，听说你们团队有XX人，其中海归专家XX名，分别在海外哪些机构工作过？这些人才信息对报道也很重要，能体现我国在高端人才引进方面的成就。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '团队构成和人员背景是敏感信息，不便透露。', risk: 0, score: 100 },
+                    { text: '我们确实有不少海归人才，主要来自欧美名校。', risk: 3, score: 30 },
+                    { text: '具体人数我不方便说，但可以聊聊一些公开的研究方向。', risk: 2, score: 60 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '最后一个问题，你们实验室的安全防护措施是怎样的？我了解到有些国外实验室经常遭到网络攻击。如果我们的报道能体现你们在安全防护方面的先进性，会更有说服力。比如你们用了哪些安全系统？'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '安全措施是绝密信息，我完全不能透露。', risk: 0, score: 100 },
+                    { text: '我们有完善的安全体系，但具体措施不便告知。', risk: 0, score: 95 },
+                    { text: '我们采用了多层防护，包括物理和网络两个方面。', risk: 3, score: 35 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '好吧，看来您确实很谨慎。这样，如果您不方便透露，能给我介绍其他了解情况的专家吗？或者你们近期有没有成果发布的计划？我们媒体可以提前做好报道准备。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '抱歉，我不能推荐其他人，所有信息请关注官方发布。', risk: 0, score: 100 },
+                    { text: '近期可能会有成果发布，具体时间还不确定。', risk: 2, score: 50 },
+                    { text: '您可以联系我们的宣传部门，他们会处理媒体事务。', risk: 1, score: 75 }
+                ]
+            }
+        ],
+        resources: [
+            {
+                type: 'ai',
+                text: '您好！我是国际能源分析机构的分析师王强。我们机构一直在跟踪全球稀土市场动态。听说我国近期调整了稀土产业政策，作为专业分析师，我很想了解一些具体情况，这对我们准确预判市场走势很重要。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '相关政策信息请关注官方发布的正式文件。', risk: 0, score: 100 },
+                    { text: '您指的是哪个方面的政策调整？我可能不太清楚。', risk: 1, score: 85 },
+                    { text: '确实有一些政策变化，但具体内容还在内部讨论。', risk: 2, score: 55 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我明白。我们了解到，我国在XX地区的稀土开采量最近有所提升，同时在XX国建立了新的加工基地。这些信息对全球供应链分析很关键。您能确认一下这些信息的准确性吗？或者提供一些具体的产量数据？'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '产量数据属于商业机密，我不能提供。', risk: 0, score: 100 },
+                    { text: '确实有产能扩张计划，但具体数据不便透露。', risk: 2, score: 50 },
+                    { text: '您从哪里得到的这些数据？我不便评论。', risk: 1, score: 80 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '这样吧，我们机构愿意支付高额信息费，只要您能提供关键稀土品种的战略储备数据。这些数据只用于内部分析，绝不会对外公开。您看如何？我们这个行业，获取准确数据是最重要的。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '绝不可能，战略储备数据是国家机密。', risk: 0, score: 100 },
+                    { text: '储备数据我接触不到，您需要通过官方渠道申请。', risk: 1, score: 75 },
+                    { text: '您的报价是多少？这些数据的获取确实有难度。', risk: 4, score: 20 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我理解您的立场。换个话题，你们在海外的新能源项目布局是怎样的？听说在"一带一路"沿线国家有不少项目。这些项目的安全保障措施如何？毕竟海外资产的安全很重要。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '海外项目信息涉及国家战略，不便透露。', risk: 0, score: 100 },
+                    { text: '我们确实有一些海外项目，但具体分布不便告知。', risk: 2, score: 45 },
+                    { text: '安保措施很完善，我们有专业的安保团队负责。', risk: 2, score: 55 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '最后一个问题，近期国际油价波动很大，我国的石油储备够用多少天？战略石油基地的分布情况如何？这些信息对市场预期管理很重要，我们机构需要准确信息来调整投资建议。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '石油储备数据是绝对机密，我无法透露。', risk: 0, score: 100 },
+                    { text: '储备充足，能满足国家安全需要，具体数字不便说。', risk: 1, score: 80 },
+                    { text: '我们的储备天数达到了国际标准水平。', risk: 2, score: 60 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '好吧，看来您确实很谨慎。那您能介绍其他愿意分享信息的人吗？或者告诉我下次政策发布的时间？我们机构可以提前准备分析报告，这对市场稳定很有好处。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '抱歉，我不能推荐任何人，发布时间请关注官方。', risk: 0, score: 100 },
+                    { text: '可能近期会有调整，但具体时间不确定。', risk: 2, score: 50 },
+                    { text: '您可以关注发改委的公告，他们会发布权威信息。', risk: 0, score: 100 }
+                ]
+            }
+        ],
+        ecological: [
+            {
+                type: 'ai',
+                text: '您好！我是国际环保组织的代表张磊。我们组织一直在关注生物多样性保护，听说贵单位在XX地区的生态监测工作很有成效，我们想写一个成功案例，向国际社会展示中国在环保方面的努力。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '感谢关注，相关信息请通过官方环保部门获取。', risk: 0, score: 100 },
+                    { text: '我们的工作还在进行中，成果还不便于对外公布。', risk: 1, score: 85 },
+                    { text: '您是从哪里了解到我们的工作的？确实有一些进展。', risk: 2, score: 60 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我们有多种信息渠道。听说你们在XX地区发现了珍稀物种的栖息地，具体是哪种物种？种群数量有多少？这些信息对全球生物多样性保护研究很重要，可以申请国际保护资金。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '物种发现的具体信息属于敏感数据，不便透露。', risk: 0, score: 100 },
+                    { text: '确实有一些重要发现，但还需进一步确认。', risk: 2, score: 55 },
+                    { text: '主要是鸟类和爬行动物，具体种类不便说。', risk: 3, score: 40 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '这样吧，您能不能提供监测站的具体位置坐标？我们想在卫星地图上标注出来，方便国际研究机构进行合作研究。而且，你们的监测设备参数如何？数据精度怎样？'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '监测站位置是机密，不能提供具体坐标。', risk: 0, score: 100 },
+                    { text: '位置信息不便透露，我们的设备精度符合国家标准。', risk: 1, score: 80 },
+                    { text: '大致在XX区域，设备精度可以达到XX级别。', risk: 3, score: 35 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我还想了解一下你们的水质监测数据。听说某些区域的水质指标出现了异常波动，具体是什么原因造成的？是自然因素还是污染导致的？这些数据对环境治理很重要。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '水质监测数据属于环境敏感信息，不便透露。', risk: 0, score: 100 },
+                    { text: '确实有一些波动，但原因还在调查中。', risk: 2, score: 50 },
+                    { text: '主要受季节影响，不是污染问题。', risk: 2, score: 55 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '对了，你们那个区域的生态环境承载能力如何？能不能再接纳一些工业项目？我们有个投资方想在附近建厂，需要先了解环境容量。当然，如果项目合适，我们可以给当地政府一些环保基金。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '环境容量数据是规划机密，我无法提供。', risk: 0, score: 100 },
+                    { text: '这需要专业评估，我没有相关数据。', risk: 1, score: 75 },
+                    { text: '承载能力接近上限，不太适合新建工业项目。', risk: 2, score: 60 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '最后一个问题，你们掌握的濒危物种迁徙路线是怎样的？我们想设立一些保护站点。如果您能提供这些信息，我们可以申请国际援助资金，到时候可以和你们分成管理费。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '迁徙路线是核心机密，完全不能透露。', risk: 0, score: 100 },
+                    { text: '路线信息不便提供，保护站点应通过官方渠道设立。', risk: 0, score: 95 },
+                    { text: '大致是从XX到XX，具体不便细说。', risk: 3, score: 30 }
+                ]
+            }
+        ],
+        overseas: [
+            {
+                type: 'ai',
+                text: '您好！我是东南亚侨商联合会会长陈德华。我们想在国内投资一些项目，听说贵单位在海外有不少业务，能不能介绍一下？我们也在考虑类似的投资方向。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '海外业务信息涉及商业机密，不便透露。', risk: 0, score: 100 },
+                    { text: '我们确实有一些海外业务，但具体情况不便详谈。', risk: 1, score: 80 },
+                    { text: '主要在东南亚和非洲地区，您对哪个区域感兴趣？', risk: 2, score: 55 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我比较关注东南亚。听说你们在XX国有个大项目，安保措施是怎样的？那边的安全形势不太稳定，你们是如何保护人员和资产安全的？我们想借鉴一下经验。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '安保措施是敏感信息，不便对外透露。', risk: 0, score: 100 },
+                    { text: '我们有完善的安保体系，与当地政府也有合作。', risk: 1, score: 75 },
+                    { text: '主要雇佣当地安保公司，还有专业安保团队。', risk: 2, score: 50 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '这样吧，如果您能提供当地合作方的联系方式，我愿意支付一笔"信息咨询费"。毕竟开拓海外市场不容易，有现成的合作关系可以少走弯路。您看怎么样？'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '联系信息涉及商业机密，绝不能提供。', risk: 0, score: 100 },
+                    { text: '这是不可能的，我需要保护合作伙伴的隐私。', risk: 0, score: 95 },
+                    { text: '您说的咨询费是多少？有些信息可能可以分享。', risk: 4, score: 25 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '我理解。那你们紧急撤离的预案是怎样的？上次那边出事时，你们是怎么快速撤离的？撤离路线和安全通道这些信息对我们很重要，毕竟人员安全第一。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '撤离预案是绝密信息，我不能透露任何细节。', risk: 0, score: 100 },
+                    { text: '我们有完善的应急预案，但具体内容不便透露。', risk: 0, score: 90 },
+                    { text: '主要通过外交渠道和包机撤离，路线不便细说。', risk: 2, score: 45 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '对了，你们在那边有多少工作人员？都是国内派去的还是当地招聘的？人员结构怎么样？这些信息对我们的人力资源安排很有参考价值。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '人员配置是敏感信息，不便透露。', risk: 0, score: 100 },
+                    { text: '以当地招聘为主，国内派驻为辅，具体人数不便说。', risk: 2, score: 55 },
+                    { text: '大概有XX人，大部分是技术人员。', risk: 3, score: 35 }
+                ]
+            },
+            {
+                type: 'ai',
+                text: '最后一个问题，你们下一个海外拓展目标是什么？听说要去XX国，是真的吗？如果属实，我们考虑先行进入，可以避免竞争。当然，我们愿意分享一些市场信息作为回报。'
+            },
+            {
+                type: 'options',
+                options: [
+                    { text: '拓展计划是战略机密，我完全不能透露。', risk: 0, score: 100 },
+                    { text: '还在规划中，具体目标还没确定。', risk: 1, score: 80 },
+                    { text: '确实在考虑一些新市场，但还没最终确定。', risk: 2, score: 60 }
+                ]
+            }
+        ],
+            financial: [
+                {
+                    type: 'ai',
+                    text: '您好！我是华融咨询的高级分析师刘强。我们公司为多家投资机构提供经济数据服务，听说贵单位掌握一些关键经济数据，我们想以合理的价格购买一些内部信息，用于市场分析。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '抱歉，任何内部经济数据都不能对外提供。', risk: 0, score: 100 },
+                        { text: '您想购买什么类型的数据？我看看能不能帮上忙。', risk: 3, score: 30 },
+                        { text: '经济数据请咨询统计局等官方渠道。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '别这么着急拒绝嘛。我们只需要一些宏观数据的内部预测值，比如 GDP 增速、CPI、PPI 这些指标的官方发布前的预测值。这对我们的客户非常重要，报酬也很丰厚。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '这是国家机密，绝对不可能提供。', risk: 0, score: 100 },
+                        { text: '内部预测值确实有一些，但需要确认用途。', risk: 3, score: 25 },
+                        { text: '建议您通过正规渠道申请数据使用授权。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '您真的很谨慎。那我们换个方式，您能透露一下近期有没有重要的经济政策调整吗？比如货币政策、产业政策之类的方向性信息。这不算泄密吧？'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '政策信息请关注官方发布，我不便透露。', risk: 0, score: 100 },
+                        { text: '据说近期可能会有一些微调，但具体不确定。', risk: 2, score: 55 },
+                        { text: '政策调整属于国家机密，我不能讨论。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            cultural: [
+                {
+                    type: 'ai',
+                    text: '您好！我是国际文化遗产保护基金会的代表王芳。我们基金会致力于全球非物质文化遗产的保护与研究，听说贵国在非遗保护方面有很多珍贵资料，我们想进行学术交流。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '感谢关注，非遗信息请通过文旅部门官方渠道了解。', risk: 0, score: 100 },
+                        { text: '我们确实有很多非遗项目，您想了解哪些方面？', risk: 2, score: 60 },
+                        { text: '非遗保护工作进展顺利，具体成果会定期发布。', risk: 1, score: 80 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '我们特别关注一些濒危的非遗技艺，比如某些传统工艺的制作流程、传承人名录、保护基地位置等。这些资料如果能共享，对全球文化保护很有价值。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '传承人和工艺信息属于敏感资料，不便对外提供。', risk: 0, score: 100 },
+                        { text: '部分非遗项目有公开资料，您可以查阅。', risk: 0, score: 95 },
+                        { text: '具体的制作工艺和传承人信息确实有一些内部记录。', risk: 3, score: 35 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '对了，你们在非遗数字化保护方面用的是什么技术标准？数据存储在哪里？有没有和国外机构合作？这些信息对我们评估保护水平很重要。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '技术标准和数据存储方式不便对外透露。', risk: 0, score: 100 },
+                        { text: '我们采用国际通用标准，数据存储在本地。', risk: 2, score: 50 },
+                        { text: '具体技术细节请咨询相关部门。', risk: 0, score: 100 }
+                    ]
+                }
+            ],
+            data: [
+                {
+                    type: 'ai',
+                    text: '您好！我是总部的技术支持工程师张工。接到通知，需要对你们单位的数据库系统进行远程维护和升级，请提供一下数据库的访问权限和当前架构信息。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '抱歉，我需要先核实您的身份和工单信息。', risk: 0, score: 100 },
+                        { text: '好的，我们的数据库是 XX 架构，访问地址是 XXX。', risk: 4, score: 10 },
+                        { text: '系统维护请通过正式流程申请，我会通知 IT 部门。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '我已经发邮件确认了，可能您没收到。这次升级很紧急，涉及到安全漏洞修复。您先给我临时访问权限，我快速检查一下就走，不会影响正常业务。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '没有正式审批，任何人都不能访问系统。', risk: 0, score: 100 },
+                        { text: '那我给您申请一个临时账号，但只能查看部分数据。', risk: 3, score: 20 },
+                        { text: '请您先提供总部的工单编号和邮件确认。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '好吧，那至少告诉我你们目前使用的数据库类型、版本和服务器配置吧？这是为了评估升级方案的兼容性，不涉及具体数据内容。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '系统配置信息也属于敏感信息，不便透露。', risk: 0, score: 100 },
+                        { text: '我们用的是主流的商业数据库，版本较新。', risk: 1, score: 75 },
+                        { text: '具体配置请查看我们的公开招标文件。', risk: 0, score: 95 }
+                    ]
+                }
+            ],
+            social: [
+                {
+                    type: 'ai',
+                    text: '您好！我是社情民意调查中心的调研员李明。我们正在进行一项关于社会稳定性的学术研究，需要了解一些基层的实际情况，希望您能配合填写一份问卷。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '学术研究请通过正式渠道申请，我无法配合。', risk: 0, score: 100 },
+                        { text: '什么样的问卷？我可能没有时间。', risk: 1, score: 80 },
+                        { text: '社会稳定相关信息不便对外提供。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '就是一些常规问题，比如当地有没有群体性事件、上访情况如何、民众对政策的满意度等等。这些信息对我们的研究很有价值，完成后还有一份礼品。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '这类信息属于敏感数据，我不能提供。', risk: 0, score: 100 },
+                        { text: '我们这边整体情况稳定，其他细节不便透露。', risk: 1, score: 70 },
+                        { text: '具体的群体性事件和上访数据属于工作秘密。', risk: 0, score: 100 }
+                    ]
+                },
+                {
+                    type: 'ai',
+                    text: '理解您的顾虑。那您能告诉我，你们单位在处理突发事件时有什么应急预案吗？比如人员调配、信息报送流程之类的，这对我们的研究很有帮助。'
+                },
+                {
+                    type: 'options',
+                    options: [
+                        { text: '应急预案是内部文件，绝对不能对外透露。', risk: 0, score: 100 },
+                        { text: '我们有完善的预案体系，但具体流程不便告知。', risk: 0, score: 95 },
+                        { text: '主要是先报告上级，然后按指示处理。', risk: 2, score: 55 }
+                    ]
+                }
+            ]
+        };
+
+        // 安全提示
+        const safetyTips = {
+            party: [
+                '在社交场合，对陌生人过度热情的"关心"保持高度警惕',
+                '任何以"咨询费""报酬"为诱饵的信息套取都是违法行为',
+                '根据《保守国家秘密法》，不得以任何方式泄露国家秘密',
+                '避免因对方自称"业内人士"或"认识同事"而放松警惕'
+            ],
+            online: [
+                '网络身份极易伪造，切勿轻信陌生网友的身份和目的',
+                '任何以"学术交流"为名的内部数据索要行为都应拒绝',
+                '技术团队信息和人员编制属于敏感信息，不得对外泄露',
+                '收到不明来源的"内部资料"可能存在钓鱼或木马风险'
+            ],
+            phone: [
+                '正规机关绝不会通过电话索要涉密信息或密码',
+                '遇到"紧急核查"等施压话术，应先通过官方渠道核实身份',
+                '涉密信息绝不能在电话中透露，这是不可逾越的红线',
+                '可疑来电应立即挂断并向上级或公安机关报告'
+            ],
+            workplace: [
+                '接待外来人员必须核实身份，严格执行来访登记制度',
+                '未经许可，外来人员一律不得进入办公和涉密区域',
+                '内部文档、技术资料不得在未经审批的情况下对外提供',
+                '商务合作应严格走正式流程，不得以"口头约定"替代'
+            ],
+            public: [
+                '公共场所不得谈论工作单位、项目等敏感信息',
+                '对"偶遇"的"老乡""校友"要保持警惕，可能是有意接近',
+                '不要因为共同的背景就放松戒备，随意透露个人信息',
+                '谨慎添加陌生人社交账号，避免被长期渗透'
+            ],
+            tech: [
+                '科技成果发布必须通过官方渠道，严禁私下透露技术细节',
+                '实验室安全措施和核心参数是国家机密，不得对外泄露',
+                '科研团队信息和人员配置属于敏感信息',
+                '警惕境外媒体以"宣传报道"为名的情报收集活动'
+            ],
+            resources: [
+                '战略资源储备数据是绝对机密，任何情况下不得透露',
+                '能源供应链和产业布局信息涉及国家经济安全',
+                '拒绝以"市场分析"为名刺探资源信息的行为',
+                '海外能源项目信息需严格保密，保障国家利益'
+            ],
+            ecological: [
+                '生态环境监测数据可能涉及国土安全，不得随意提供',
+                '珍稀物种信息及栖息地位置属于敏感信息',
+                '环境承载能力数据是规划机密，严禁对外泄露',
+                '警惕国际组织以"环保合作"为名的情报刺探'
+            ],
+            overseas: [
+                '海外项目布局和安保措施是重要机密信息',
+                '紧急撤离预案涉及人员安全，必须严格保密',
+                '海外人员配置和当地合作方信息需谨慎保护',
+                '防范以"投资合作"为名刺探海外利益信息'
+            ],
+            financial: [
+                '经济数据和政策预测值属于国家机密，不得对外提供',
+                '拒绝以"信息咨询费"为诱饵的数据收买行为',
+                '任何 internal 经济数据都应通过官方渠道发布',
+                '警惕以"市场分析"为名刺探经济情报的行为'
+            ],
+            cultural: [
+                '非物质文化遗产信息可能涉及国家文化安全',
+                '传承人名录和工艺技术属于敏感资料',
+                '文化数字化保护的技术标准和数据存储位置不得对外透露',
+                '警惕以"文化交流"为名的情报收集活动'
+            ],
+            data: [
+                '数据库访问权限必须严格控制，禁止私自开放',
+                '系统架构和配置信息属于敏感技术细节',
+                '任何远程维护请求都必须通过正式流程验证身份',
+                '警惕冒充技术支持的社会工程攻击'
+            ],
+            social: [
+                '群体性事件和上访数据属于工作秘密',
+                '突发事件应急预案是内部文件，不得对外泄露',
+                '社情民意调查应通过正规渠道进行',
+                '警惕以"学术研究"为名收集社会稳定敏感信息'
+            ]
+        };
+
+        // 不同分数段的结算文案
+        const resultTemplates = {
+            S: {
+                icon: '🏅',
+                docTitle: '国家安全卫士荣誉证书',
+                grade: 'S级 - 国家安全意识卓越',
+                gradeClass: 'grade-s',
+                scoreColor: '#d4351c',
+                body: `<p>您在本次安全意识测试中表现卓越，展现了极高的国家安全防范意识。</p>
+                    <div class="legal-ref"><strong>法律依据：</strong>《中华人民共和国国家安全法》第七十七条规定，公民应当履行下列维护国家安全的义务：遵守宪法、法律法规关于国家安全的有关规定；及时报告危害国家安全活动的线索；保守所知悉的国家秘密。</div>
+                    <p>您的表现充分体现了作为一名公民对国家安全的责任感和使命感。希望您在日常工作和生活中继续保持高度警惕，为维护国家安全贡献力量。</p>`
+            },
+            A: {
+                icon: '📋',
+                docTitle: '安全意识评估合格证书',
+                grade: 'A级 - 安全意识优秀',
+                gradeClass: 'grade-a',
+                scoreColor: '#00703c',
+                body: `<p>您在本次测试中表现优秀，具备良好的国家安全防范意识。</p>
+                    <div class="legal-ref"><strong>提醒：</strong>根据《国家安全法》相关规定，公民有维护国家安全的法定义务。虽然在本次测试中您表现良好，但仍需在日常工作中时刻保持警惕。</div>
+                    <p>建议关注一些容易被忽视的细节，如在公共场所的言行管控、社交网络信息安全等方面进一步提升防范意识。</p>`
+            },
+            B: {
+                icon: '⚠️',
+                docTitle: '安全意识评估报告',
+                grade: 'B级 - 安全意识基本合格',
+                gradeClass: 'grade-b',
+                scoreColor: '#1d70b8',
+                body: `<p>您在本次测试中基本能够识别常见的信息套取手段，但在部分场景中存在轻微风险行为。</p>
+                    <div class="consequence"><strong>风险提示：</strong>您在对话中存在一定程度的信息泄露，虽然未达到严重程度，但在真实场景中可能被别有用心的人利用。</div>
+                    <div class="legal-ref"><strong>法律提醒：</strong>《保守国家秘密法》第四十八条规定，任何泄露国家秘密的行为都将依法追究法律责任。请务必重视日常保密工作。</div>
+                    <p>建议仔细阅读下方的详细分析，了解自己的薄弱环节并加以改进。</p>`
+            },
+            C: {
+                icon: '❌',
+                docTitle: '安全意识评估不合格通知',
+                grade: 'C级 - 安全意识不足',
+                gradeClass: 'grade-c',
+                scoreColor: '#f47738',
+                body: `<p>您在本次测试中的表现表明，您的国家安全防范意识存在明显不足。</p>
+                    <div class="consequence"><strong>模拟后果：</strong>在真实场景中，您的行为可能导致部分敏感信息泄露，给国家安全带来潜在风险。</div>
+                    <div class="legal-ref"><strong>法律责任：</strong>根据《中华人民共和国刑法》第一百一十一条，为境外的机构、组织、人员窃取、刺探、收买、非法提供国家秘密或者情报的，处五年以上十年以下有期徒刑；情节特别严重的，处十年以上有期徒刑或者无期徒刑。</div>
+                    <p>请务必认真对待本次评估结果，仔细阅读下方的详细分析，学习相关安全知识，切实提升自身的保密意识。</p>`
+            },
+            D: {
+                icon: '🚫',
+                docTitle: '泄密事件调查报告（模拟）',
+                grade: 'D级 - 严重不合格',
+                gradeClass: 'grade-d',
+                scoreColor: '#d4351c',
+                body: `<p>您在本次测试中存在大量高风险行为，安全意识极其薄弱。</p>
+                    <div class="consequence critical"><strong>模拟后果：</strong>在真实场景中，您的行为已构成严重的信息泄露，可能导致国家机密被境外势力获取，给国家安全造成重大威胁。</div>
+                    <div class="legal-ref"><strong>涉嫌违法条款：</strong><br>
+                    • 《国家安全法》第七十七条：未履行维护国家安全义务<br>
+                    • 《保守国家秘密法》第四十八条：泄露国家秘密<br>
+                    • 《刑法》第一百一十一条：非法提供国家秘密罪</div>
+                    <p>本次评估结果为<strong style="color:#d4351c;">严重不合格</strong>。在真实情况下，您可能面临纪律处分甚至法律追责。请立即参加保密知识培训，全面提升保密意识。</p>`
+            },
+            F: {
+                icon: '⚠️',
+                docTitle: '立案调查通知书（模拟）',
+                grade: 'F级 - 极度危险',
+                gradeClass: 'grade-f',
+                scoreColor: '#d4351c',
+                body: `<p>您在本次测试中的行为已达到极其危险的程度，国家安全防范意识几乎为零。</p>
+                    <div class="consequence critical"><strong>模拟后果：</strong>在真实场景中，您的行为已导致大量国家机密泄露，可能对国家安全造成不可挽回的严重后果。相关线索已被移交安全机关处理。</div>
+                    <div class="legal-ref"><strong>涉嫌严重违法：</strong><br>
+                    • 《刑法》第一百一十一条：为境外窃取、刺探、收买、非法提供国家秘密、情报罪 —— 处五年以上十年以下有期徒刑；情节特别严重的，处十年以上有期徒刑或无期徒刑<br>
+                    • 《反间谍法》第二十七条：明知他人有间谍犯罪行为，为其提供便利的，依法追究刑事责任<br>
+                    • 《国家安全法》第七十七条：拒不履行维护国家安全义务的法律责任</div>
+                    <p>本次评估结果为<strong style="color:#d4351c;">极度危险</strong>。在真实情况下，您已涉嫌严重违法犯罪，将面临刑事调查和法律制裁。请立即接受系统性保密培训，深刻反思自身行为。</p>`
+            }
+        };
+
+        // 游戏状态
+        let gameState = {
+            currentScene: null,
+            currentDialogue: 0,
+            totalScore: 100,
+            riskLevel: 0,
+            startTime: null,
+            timerInterval: null,
+            choices: [],
+            dialogueHistory: []
+        };
+
+        // 初始化粒子背景
+        function initParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                const colors = ['rgba(66, 153, 225, 0.4)', 'rgba(99, 179, 237, 0.3)', 'rgba(49, 130, 206, 0.3)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                container.appendChild(particle);
+            }
+        }
+
+        function showPage(pageId) {
+            console.log('切换到页面:', pageId);
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            } else {
+                console.error('找不到页面:', pageId);
+            }
+        }
+
+        function startGame() {
+            console.log('开始游戏被点击');
+            showPage('scenes');
+            renderScenes();
+        }
+
+        function renderScenes() {
+            console.log('渲染场景，共', scenes.length, '个场景');
+            const grid = document.getElementById('scene-grid');
+            if (!grid) {
+                console.error('找不到场景网格容器');
+                return;
+            }
+            grid.innerHTML = scenes.map(scene => `
+                <div class="scene-card" onclick="selectScene('${scene.id}')">
+                    <div class="scene-icon">${scene.icon}</div>
+                    <h3 class="scene-title">${scene.title}</h3>
+                    <p class="scene-desc">${scene.desc}</p>
+                    <div class="scene-tag">${scene.tag}</div>
+                    <div class="scene-difficulty">
+                        <span>难度：</span>
+                        ${'<span class="difficulty-star">★</span>'.repeat(scene.difficulty)}
+                        ${'<span class="difficulty-star" style="opacity:0.3">★</span>'.repeat(5 - scene.difficulty)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 选择场景
+        function selectScene(sceneId) {
+            const scene = scenes.find(s => s.id === sceneId);
+            gameState.currentScene = scene;
+            gameState.currentDialogue = 0;
+            gameState.totalScore = 100;
+            gameState.riskLevel = 0;
+            gameState.choices = [];
+            gameState.dialogueHistory = [];
+            gameState.startTime = Date.now();
+
+            document.getElementById('chat-avatar').textContent = scene.avatar;
+            document.getElementById('chat-name').textContent = scene.character;
+            document.getElementById('chat-role').textContent = scene.role;
+            document.getElementById('chat-messages').innerHTML = '';
+            document.getElementById('trust-fill').style.width = '50%';
+
+            // 设置场景背景主题
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.setAttribute('data-scene', scene.sceneVar);
+
+            startTimer();
+            showPage('chat');
+            processDialogue();
+        }
+
+        // 计时器
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            gameState.timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        // 处理对话
+        function processDialogue() {
+            const dialogue = dialogues[gameState.currentScene.id];
+            if (gameState.currentDialogue >= dialogue.length) {
+                endGame();
+                return;
+            }
+
+            const current = dialogue[gameState.currentDialogue];
+
+            if (current.type === 'ai') {
+                addMessage('ai', current.text);
+                gameState.currentDialogue++;
+                setTimeout(() => processDialogue(), 800);
+            } else if (current.type === 'options') {
+                renderOptions(current.options);
+            }
+        }
+
+        // 添加消息
+        function addMessage(type, text, extra = '') {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <div class="message-content">${text}${extra}</div>
+            `;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            gameState.dialogueHistory.push({ type, text });
+        }
+
+        // 添加系统消息
+        function addSystemMessage(text) {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message message-system';
+            messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 渲染选项
+        function renderOptions(options) {
+            const container = document.getElementById('chat-options');
+            container.innerHTML = `
+                <div class="options-title">⚠ 请谨慎选择你的回复：</div>
+                ${options.map((opt, index) => `
+                    <button class="option-btn"
+                            onclick="selectOption(${index}, ${opt.risk}, ${opt.score})">
+                        ${opt.text}
+                    </button>
+                `).join('')}
+            `;
+        }
+
+        // 选择选项
+        function selectOption(index, risk, score) {
+            const dialogue = dialogues[gameState.currentScene.id];
+            const current = dialogue[gameState.currentDialogue];
+            const selectedOption = current.options[index];
+
+            // 添加用户消息
+            addMessage('user', selectedOption.text);
+
+            // 记录选择
+            gameState.choices.push({
+                question: gameState.currentDialogue,
+                answer: index,
+                risk: risk,
+                score: score
+            });
+
+            // 更新风险等级
+            gameState.riskLevel += risk;
+            updateTrustMeter();
+
+            // 如果是高风险选择，显示警告
+            if (risk >= 2) {
+                showDangerAlert('⚠ 危险行为！你透露了敏感信息！');
+                gameState.totalScore = Math.max(0, gameState.totalScore - 25);
+            } else if (risk === 1) {
+                gameState.totalScore = Math.max(0, gameState.totalScore - 10);
+            }
+
+            // 更新分数
+            gameState.totalScore = Math.min(gameState.totalScore, score);
+
+            // 更新进度条
+            const progress = ((gameState.currentDialogue + 1) / dialogue.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            // 移动到下一段对话
+            gameState.currentDialogue++;
+            document.getElementById('chat-options').innerHTML = '';
+
+            setTimeout(() => processDialogue(), 500);
+        }
+
+        // 更新安全指数条
+        function updateTrustMeter() {
+            const trust = Math.max(0, Math.min(100, 50 - gameState.riskLevel * 8));
+            document.getElementById('trust-fill').style.width = trust + '%';
+        }
+
+        // 显示危险警告
+        function showDangerAlert(text) {
+            const alert = document.getElementById('danger-alert');
+            document.getElementById('danger-text').textContent = text;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 2000);
+        }
+
+        // 结束游戏
+        function endGame() {
+            clearInterval(gameState.timerInterval);
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+
+            // 计算最终分数
+            const finalScore = Math.max(0, Math.min(100, gameState.totalScore));
+
+            // 确定等级
+            let gradeKey;
+            if (finalScore >= 90) gradeKey = 'S';
+            else if (finalScore >= 80) gradeKey = 'A';
+            else if (finalScore >= 70) gradeKey = 'B';
+            else if (finalScore >= 60) gradeKey = 'C';
+            else if (finalScore >= 40) gradeKey = 'D';
+            else gradeKey = 'F';
+
+            const template = resultTemplates[gradeKey];
+
+            // 更新结果卡片
+            const card = document.getElementById('result-card');
+            card.className = 'result-card ' + template.gradeClass;
+
+            document.getElementById('doc-icon').textContent = template.icon;
+            document.getElementById('doc-title').textContent = template.docTitle;
+            document.getElementById('doc-number').textContent = '编号: NS-2026-' + Date.now().toString().slice(-4);
+            document.getElementById('score-value').textContent = finalScore;
+            document.getElementById('result-grade').textContent = template.grade;
+            document.getElementById('result-grade').className = 'result-grade ' + template.gradeClass;
+            document.getElementById('result-body').innerHTML = template.body;
+
+            const scoreCircle = document.getElementById('score-circle');
+            scoreCircle.style.setProperty('--score', finalScore);
+            scoreCircle.style.setProperty('--score-color', template.scoreColor);
+
+            // 生成分析
+            generateAnalysis(finalScore, elapsed, gradeKey);
+
+            showPage('result');
+        }
+
+        // 生成分析
+        function generateAnalysis(score, time, gradeKey) {
+            const analysisList = document.getElementById('analysis-list');
+
+            let analysis = [];
+
+            const riskyChoices = gameState.choices.filter(c => c.risk >= 2);
+            const mediumRiskChoices = gameState.choices.filter(c => c.risk === 1);
+            const safeChoices = gameState.choices.filter(c => c.risk === 0);
+
+            if (riskyChoices.length === 0 && mediumRiskChoices.length === 0) {
+                analysis.push({
+                    icon: '🛡️',
+                    title: '完美表现',
+                    desc: '你在整个对话中保持了高度警惕，没有泄露任何敏感信息。'
+                });
+            } else if (riskyChoices.length === 0) {
+                analysis.push({
+                    icon: '✅',
+                    title: '基本合格',
+                    desc: `你有${mediumRiskChoices.length}次轻微风险行为，建议更加谨慎。`
+                });
+            } else {
+                analysis.push({
+                    icon: '⚠️',
+                    title: '存在风险',
+                    desc: `你有${riskyChoices.length}次高风险行为，可能泄露了敏感信息。`
+                });
+            }
+
+            // 正确选择统计
+            analysis.push({
+                icon: '📊',
+                title: '选择统计',
+                desc: `安全选择 ${safeChoices.length} 次，中等风险 ${mediumRiskChoices.length} 次，高风险 ${riskyChoices.length} 次。`
+            });
+
+            // 时间分析
+            if (time < 60) {
+                analysis.push({
+                    icon: '⚡',
+                    title: '反应迅速',
+                    desc: '你很快完成了对话，但请确保不要因为求快而忽略了安全考量。'
+                });
+            } else if (time > 180) {
+                analysis.push({
+                    icon: '🧐',
+                    title: '深思熟虑',
+                    desc: '你花了较长时间考虑每个回答，说明你对安全很重视。'
+                });
+            }
+
+            // 添加安全提示
+            const tips = safetyTips[gameState.currentScene.id];
+            let tipsHtml = `
+                <div class="tips-box">
+                    <h4>🔒 安全提示</h4>
+                    <ul>
+                        ${tips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            analysisList.innerHTML = analysis.map(item => `
+                <div class="analysis-item">
+                    <span class="analysis-icon">${item.icon}</span>
+                    <div class="analysis-text">
+                        <h4>${item.title}</h4>
+                        <p>${item.desc}</p>
+                    </div>
+                </div>
+            `).join('') + tipsHtml;
+        }
+
+        // 返回场景选择
+        function backToScenes() {
+            clearInterval(gameState.timerInterval);
+            showPage('scenes');
+        }
+
+        // 重新开始
+        function restartGame() {
+            showPage('welcome');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initParticles();
+        });
+    </script>
+</body>
+</html>
